@@ -1,3 +1,5 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:system"
+  "python.analysis.extraPaths": [
+    "./cbss", "./data", "./ecc", "./eval", "./iwt", "./lsh"
+  ]
 }
