@@ -16,8 +16,6 @@ def to_bits(s):  return np.array([int(c) for c in s], dtype=np.uint8)
 def to_str(b):   return "".join(str(int(x)) for x in b)
 
 def gen_shares(sk, method=1):
-    """1-bit method: share_i = sk with the i-th ZERO flipped to 1  -> n = number of zeros.
-       2-bit method (Table 2): the 1-bit shares followed by every pair of zeros flipped together."""
     sk = np.asarray(sk, dtype=np.uint8)
     zeros = np.flatnonzero(sk == 0)
     groups = [(z,) for z in zeros]
@@ -31,7 +29,6 @@ def gen_shares(sk, method=1):
     return shares
 
 def reconstruct(shares, k):
-    """Column-wise count of ones; output bit = 1 if count >= k else 0 (Algorithm 1, step 7)."""
     counts = np.sum(np.asarray(shares, dtype=np.int64), axis=0)
     return (counts >= k).astype(np.uint8), counts
 

@@ -88,7 +88,6 @@ class RS:
         return np.array(out, dtype=np.uint8)
 
 class Repeat:
-    """Send the (inner-coded) word `reps` times; majority vote per bit, then decode with the inner code."""
     def __init__(self, inner=None, reps=3):
         self.inner = inner or NoECC(); self.reps = reps
         self.name = f"rep{reps}" + ("" if isinstance(self.inner, NoECC) else "+" + self.inner.name)

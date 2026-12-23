@@ -1,4 +1,3 @@
-# --- project layout bootstrap (added by reorganize.py) ---
 import os as _os, sys as _sys
 from pathlib import Path as _P
 _ROOT = _P(__file__).resolve().parent
@@ -9,6 +8,7 @@ for _d in ("cbss", "data", "ecc", "eval", "iwt", "lsh"):
 _sys.path.insert(0, str(_ROOT))
 _os.chdir(_ROOT)
 # --- end bootstrap ---
+
 import csv, sys
 from pathlib import Path
 import numpy as np
@@ -69,6 +69,8 @@ def embed_bits(img, bits, r):
     new = [from_stream(S[k * per:(k + 1) * per], subs[k]) for k in range(3)]
     raw = iiwt2(LL, *new)
     n_clip = int(np.sum((raw < 0) | (raw > 255)))
+    if "--noclip" in sys.argv:            # verification only: keep the raw integer pixels (may lie outside 0..255), no clipping
+        return raw.astype(np.int64), int((S != S0).sum()), n_clip
     return np.clip(raw, 0, 255).astype(np.uint8), int((S != S0).sum()), n_clip
 
 
@@ -101,6 +103,18 @@ def self_test():
 EXTS = {".png", ".pgm", ".tif", ".tiff", ".jpg", ".jpeg", ".bmp"}
 
 
+def _resize512(im):
+    """Resize a PIL image to 512x512 with bilinear interpolation (cv2.INTER_LINEAR_EXACT, as advised by the supervisor;
+    falls back to PIL bilinear if OpenCV is not installed). Bilinear never overshoots, unlike Lanczos."""
+    from PIL import Image
+    a = np.array(im.convert("L"), dtype=np.uint8)
+    try:
+        import cv2
+        return Image.fromarray(cv2.resize(a, (512, 512), interpolation=cv2.INTER_LINEAR_EXACT))
+    except Exception:
+        return Image.fromarray(a).resize((512, 512), Image.BILINEAR)
+
+
 def load_folder(folder):
     from PIL import Image
     out = {}
@@ -109,7 +123,13 @@ def load_folder(folder):
             im = Image.open(p).convert("L"); w, h = im.size; s = min(w, h)
             l, t = (w - s) // 2, (h - s) // 2
             im = im.crop((l, t, l + s, t + s))
-            out[p.stem] = np.array(im.resize((512, 512), Image.LANCZOS) if s != 512 else im, dtype=np.uint8)
+            if s > 512:                       # shrink big images
+                im = im.resize((512, 512), Image.LANCZOS); s = 512
+            elif s < 512 and "--native" not in sys.argv:   # upscale small images (bilinear); --native keeps their size
+                im = _resize512(im); s = 512
+            if s % 4:                         # the 2-level block structure needs a multiple of 4
+                s -= s % 4; im = im.crop((0, 0, s, s))
+            out[p.stem] = np.array(im, dtype=np.uint8)
     return out
 
 
@@ -126,7 +146,7 @@ def load_images():
 if __name__ == "__main__":
     self_test()
     groups = {"main(5)": load_images()}
-    for fol in sys.argv[1:]:
+    for fol in [a for a in sys.argv[1:] if not a.startswith('--')]:
         imgs = load_folder(fol)
         print(f"extra set '{Path(fol).name}': {len(imgs)} images")
         if imgs:
@@ -147,7 +167,7 @@ if __name__ == "__main__":
                                      changes_per_secret_bit=round(changed / L, 4), pixels_clipped=n_clip,
                                      BER=round(mt.ber(bits, got), 5), MSE=round(mt.mse(img, st), 6),
                                      PSNR=round(mt.psnr(img, st), 2), SSIM=round(mt.ssim(img, st), 6)))
-    with open(OUT / "hamming_compare.csv", "w", newline="") as f:
+    with open(OUT / ("hamming_compare_noclip.csv" if "--noclip" in sys.argv else "hamming_compare.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 
     def table(title, sel):
@@ -171,4 +191,4 @@ if __name__ == "__main__":
                                and y["payload_bits"] == x["payload_bits"]])
         print("\nPSNR gain of (15,11) over (7,4), mean dB per set: " + ", ".join(f"{g}: {d(g):.2f}" for g in groups))
         print("The conclusion is validated if the gain and the changes-per-bit agree between the sets.")
-    print("\nsaved results/hamming_compare.csv")
+    print("\nsaved results/" + ("hamming_compare_noclip.csv   (NO clipping: verification only, the stego pixels may lie outside 0..255; the 'clipped' column then counts out-of-range pixels)" if "--noclip" in sys.argv else "hamming_compare.csv"))

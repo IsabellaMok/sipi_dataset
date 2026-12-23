@@ -1,13 +1,3 @@
-"""Three locality-sensitive / similarity-preserving hashes for image authentication.
-All return a binary numpy array of n_bits (uint8) and are KEYED by `secret`.
-They hash the LL sub-band of the 1-level integer 5/3 IWT: the Hamming-based embedding only touches the
-HL/LH/HH sub-bands, so the LL sub-band of the stego image equals that of the cover (no clipping assumed).
-
-  simhash  : random-hyperplane LSH (Charikar 2002)  -> P[bit differs] = angle/pi   (cosine similarity)
-  phash    : DCT-based perceptual hash (low-frequency DCT coefficients vs median), XOR-masked with a key
-  minhash  : 1-bit b-bit minwise hashing (Broder 1997; Li & Konig 2010) over (cell, level) features -> Jaccard
-"""
-# --- project layout bootstrap (added by reorganize.py) ---
 import os as _os, sys as _sys
 from pathlib import Path as _P
 _ROOT = _P(__file__).resolve().parent

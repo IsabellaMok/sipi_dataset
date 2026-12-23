@@ -1,14 +1,3 @@
-"""Held-out check of the LSH threshold (answers: "tau was tuned on only 5 images").
-
-Calibration set = your 5 SIPI images (via dataset.load_dataset). tau is chosen there: the smallest tau with
-FRR <= 1%. Then tau is FROZEN and tested on images that were never used to choose it.
-
-Usage (folders hold image files: png, pgm, tif, jpg, bmp; any size, they are centre-cropped/resized to 512x512):
-    python heldout_tau.py heldout_images
-    python heldout_tau.py heldout_images bossbase_subset      # several held-out sets, reported separately
-Outputs: results/heldout_summary.csv, results/heldout_sweep.csv
-"""
-# --- project layout bootstrap (added by reorganize.py) ---
 import os as _os, sys as _sys
 from pathlib import Path as _P
 _ROOT = _P(__file__).resolve().parent
@@ -19,6 +8,7 @@ for _d in ("cbss", "data", "ecc", "eval", "iwt", "lsh"):
 _sys.path.insert(0, str(_ROOT))
 _os.chdir(_ROOT)
 # --- end bootstrap ---
+
 import sys, csv
 from pathlib import Path
 import numpy as np
@@ -35,6 +25,17 @@ TAU_FIXED = 3
 EXTS = {".png", ".pgm", ".tif", ".tiff", ".jpg", ".jpeg", ".bmp"}
 
 
+def _resize512(im):
+    """Resize a PIL image to 512x512 with bilinear interpolation (cv2.INTER_LINEAR_EXACT, as advised by the supervisor;
+    falls back to PIL bilinear if OpenCV is not installed). Bilinear never overshoots, unlike Lanczos."""
+    a = np.array(im.convert("L"), dtype=np.uint8)
+    try:
+        import cv2
+        return Image.fromarray(cv2.resize(a, (512, 512), interpolation=cv2.INTER_LINEAR_EXACT))
+    except Exception:
+        return Image.fromarray(a).resize((512, 512), Image.BILINEAR)
+
+
 def load_folder(folder, limit=None):
     files = sorted(p for p in Path(folder).iterdir() if p.suffix.lower() in EXTS)
     if limit:
@@ -45,9 +46,20 @@ def load_folder(folder, limit=None):
         w, h = im.size; s = min(w, h)
         l, t = (w - s) // 2, (h - s) // 2
         im = im.crop((l, t, l + s, t + s))
-        if s != 512:
-            im = im.resize((512, 512), Image.LANCZOS)
+        if s > 512:
+            im = im.resize((512, 512), Image.LANCZOS); s = 512
         out[p.stem] = np.array(im, dtype=np.uint8)
+    small = {k: v for k, v in out.items() if v.shape[0] == 256} if "--native" in sys.argv else {}
+    if small:                                  # 256x256 sets (e.g. a BOSSbase copy): join 4 different images into one 512x512
+        keys = sorted(small)                   # mosaic, so no image is upscaled (the LSH tau was calibrated on 512x512)
+        for k in keys:
+            del out[k]
+        for i in range(0, len(keys) - 3, 4):
+            a, b, c, d = (small[x] for x in keys[i:i + 4])
+            out[f"mosaic_{keys[i]}"] = np.vstack([np.hstack([a, b]), np.hstack([c, d])])
+        print(f"  ({len(keys)} images of 256x256 joined into {len(keys) // 4} mosaics of 512x512; remainder dropped)")
+    for k in [k for k, v in out.items() if v.shape[0] not in (512,)]:
+        out[k] = np.array(_resize512(Image.fromarray(out[k])), dtype=np.uint8)
     return out
 
 
@@ -102,7 +114,7 @@ def calibration_images():
 
 
 if __name__ == "__main__":
-    folders = sys.argv[1:]
+    folders = [a for a in sys.argv[1:] if not a.startswith('--')]
     if not folders:
         sys.exit(__doc__)
     cal = calibration_images()

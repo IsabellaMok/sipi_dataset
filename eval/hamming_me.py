@@ -1,8 +1,3 @@
-"""Hamming matrix embedding on 2x2 blocks, following Saeidi et al. (2024) Sec. 3.2-3.3.
-r = 3 -> Hamming(7,4): 3 secret bits hidden in a 7-bit vector x (at most 1 bit of x changes).
-r = 4 -> Hamming(15,11): 4 secret bits in 15 bits (use for your extension experiments).
-Convention (deduced from the paper's HL and LH worked examples): x is built from the 2 LSBs of
-the first three coefficients (LSB first, then 2nd LSB) plus the LSB of the 4th coefficient."""
 # --- project layout bootstrap (added by reorganize.py) ---
 import os as _os, sys as _sys
 from pathlib import Path as _P

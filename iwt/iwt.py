@@ -13,7 +13,6 @@ _os.chdir(_ROOT)
 import numpy as np
 
 def _fwd_1d(x):
-    # x: int64 array, even length along axis 0
     e, o = x[0::2].copy(), x[1::2].copy()
     e_next = np.concatenate([e[1:], e[-1:]], axis=0)        # symmetric extension at right edge
     d = o - ((e + e_next) >> 1)                              # detail (high-pass)

@@ -8,12 +8,12 @@ calibration(5 SIPI),5,0.0,0.59
 calibration(5 SIPI),6,0.0,0.6367
 calibration(5 SIPI),7,0.0,0.6733
 calibration(5 SIPI),8,0.0,0.6933
-bossbase_subset,0,0.1246,0.1333
-bossbase_subset,1,0.0197,0.2767
+bossbase_subset,0,0.1082,0.14
+bossbase_subset,1,0.0131,0.2733
 bossbase_subset,2,0.0,0.3833
-bossbase_subset,3,0.0,0.49
-bossbase_subset,4,0.0,0.5533
+bossbase_subset,3,0.0,0.4967
+bossbase_subset,4,0.0,0.5567
 bossbase_subset,5,0.0,0.62
 bossbase_subset,6,0.0,0.69
-bossbase_subset,7,0.0,0.7233
-bossbase_subset,8,0.0,0.75
+bossbase_subset,7,0.0,0.73
+bossbase_subset,8,0.0,0.7533
