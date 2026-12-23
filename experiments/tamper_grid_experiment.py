@@ -1,3 +1,4 @@
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 """
 tamper_grid_experiment.py - Chapter 5 figure like Fig. 7 of Si (2024): one image under three tamper types, and what the framework decides.
 

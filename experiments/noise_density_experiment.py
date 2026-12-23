@@ -1,3 +1,4 @@
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 """
 noise_density_experiment.py - Chapter 5 test: salt-and-pepper noise from 0.05% to 90%.
 

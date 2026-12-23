@@ -1,3 +1,4 @@
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 """
 histogram_ncc_experiment.py - Chapter 5 test: PSNR, SSIM, MSE, NCC and histograms of cover against stego.
 
