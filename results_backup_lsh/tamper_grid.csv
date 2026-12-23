@@ -1,4 +1,0 @@
-image,tamper,pixels_changed,share_decision,simhash_distance,sha256_ok,share_guard_ok,share_usable,n_usable_of_5,authenticated_key,baseline_key
-Baboon,Block (25% of the image),65279,REJECTED,36,0,0,0,4,correct,WRONG (no warning)
-Baboon,Strip (15% of the image),39259,REJECTED,42,0,1,0,4,correct,correct
-Baboon,Scattered pixels (5%),13058,REJECTED,69,0,0,0,4,correct,WRONG (no warning)
