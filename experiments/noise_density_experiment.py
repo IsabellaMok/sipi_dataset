@@ -1,21 +1,5 @@
 import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-"""
-noise_density_experiment.py - Chapter 5 test: salt-and-pepper noise from 0.05% to 90%.
 
-Put this file in the same folder as full_pipeline.py and run it from the project root:
-    python noise_density_experiment.py quick     (1 trial, about a few minutes, to check that it works)
-    python noise_density_experiment.py           (10 trials, the real run)
-
-What it does (matches Steps 3 to 8 of the test plan):
-  Test A  image quality    PSNR and SSIM between the stego image and the noisy image, for every density
-  Test B  SimHash only     Hamming distance between the hash of the clean cover and of the noisy image
-  Test C  full pipeline    for each ECC scheme and density: BER before/after ECC, decisions (EXACT/TOLERATED/REJECTED),
-                           key outcome of the proposed framework and of the baseline (no checks)
-  Figures                  line chart of the correct-key rate, and an image grid (first image) like your reference
-
-Noise density = share of pixels replaced by salt-and-pepper noise (half black, half white). 0.10 means 10%.
-Everything uses fixed seeds, so the run can be repeated. Only the numbers in the CSV files go into the thesis.
-"""
 import sys
 import numpy as np
 import full_pipeline as fp
